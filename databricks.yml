@@ -1,0 +1,47 @@
+# Databricks Asset Bundle (template). Deploy with:  databricks bundle deploy -t dev
+# Workspace host and identity come from your Databricks CLI profile - never commit tokens.
+bundle:
+  name: lakehouse-medallion-pipeline
+
+artifacts:
+  default:
+    type: whl
+    path: .
+
+variables:
+  catalog:
+    default: dev
+
+resources:
+  jobs:
+    medallion_daily:
+      name: medallion-daily-${bundle.target}
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: UTC
+      email_notifications:
+        on_failure: []   # add a distribution list
+      tasks:
+        - task_key: run_pipeline
+          max_retries: 2
+          min_retry_interval_millis: 300000
+          python_wheel_task:
+            package_name: medallion
+            entry_point: medallion
+            parameters: ["--input", "/Volumes/${var.catalog}/landing/raw", "--output", "/Volumes/${var.catalog}/lakehouse/tables", "--format", "delta"]
+          libraries:
+            - whl: ./dist/*.whl
+          job_cluster_key: etl
+      job_clusters:
+        - job_cluster_key: etl
+          new_cluster:
+            spark_version: 15.4.x-scala2.12
+            node_type_id: i3.xlarge
+            num_workers: 1
+            runtime_engine: PHOTON
+            data_security_mode: USER_ISOLATION
+
+targets:
+  dev:
+    mode: development
+    default: true

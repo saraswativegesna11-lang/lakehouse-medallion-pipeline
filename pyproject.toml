@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medallion"
+version = "0.1.0"
+description = "Medallion lakehouse pipeline (Bronze/Silver/Gold) with PySpark, Delta Lake, SCD2 and data-quality quarantine"
+requires-python = ">=3.10"
+dependencies = ["pyspark>=3.5"]
+
+[project.scripts]
+medallion = "medallion.pipeline:main"
+
+[project.optional-dependencies]
+delta = ["delta-spark>=3.2"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = ["delta: requires Delta Lake JARs (runs in CI)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

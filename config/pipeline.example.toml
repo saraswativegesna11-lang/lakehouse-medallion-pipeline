@@ -1,0 +1,14 @@
+# Copy to config/pipeline.toml (git-ignored) and adjust. No secrets belong here:
+# on Databricks, read credentials from a secret scope (dbutils.secrets.get).
+[paths]
+input = "data/sample"
+output = "output"
+
+[storage]
+format = "parquet"   # "delta" on Databricks or when delta-spark JARs are available
+
+[unity_catalog]
+catalog = "dev"
+schema_bronze = "bronze"
+schema_silver = "silver"
+schema_gold = "gold"
